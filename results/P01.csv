@@ -1,0 +1,6 @@
+time,method,rows,ms
+2026-12-04T21:40:53,GP0. Từng dòng, autocommit,20000,12781
+2026-12-04T21:40:54,GP1. Từng dòng, 1 transaction,20000,959
+2026-12-04T21:40:54,GP2. JDBC batch 1000,20000,203
+2026-12-04T21:40:54,GP3. JDBC batch + reWriteBatchedInserts,20000,113
+2026-12-04T21:40:54,GP4. COPY,20000,62

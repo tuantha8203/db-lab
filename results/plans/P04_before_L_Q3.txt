@@ -1,0 +1,23 @@
+Gather Merge  (cost=157585.31..157651.46 rows=568 width=31) (actual time=856.240..862.576 rows=18967.00 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=7408 read=86745
+  I/O Timings: shared read=2091.837
+  ->  Sort  (cost=156585.29..156585.88 rows=237 width=31) (actual time=844.113..844.288 rows=6322.33 loops=3)
+        Sort Key: created_at DESC
+        Sort Method: quicksort  Memory: 534kB
+        Buffers: shared hit=7408 read=86745
+        I/O Timings: shared read=2091.837
+        Worker 0:  Sort Method: quicksort  Memory: 480kB
+        Worker 1:  Sort Method: quicksort  Memory: 476kB
+        ->  Parallel Seq Scan on orders  (cost=0.00..156575.94 rows=237 width=31) (actual time=841.683..843.109 rows=6322.33 loops=3)
+              Filter: ((created_at >= '2026-11-19 07:00:00+07'::timestamp with time zone) AND (status = 'PENDING'::text))
+              Rows Removed by Filter: 3327011
+              Buffers: shared hit=7332 read=86745
+              I/O Timings: shared read=2091.837
+Planning Time: 0.061 ms
+JIT:
+  Functions: 12
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 0.933 ms (Deform 0.363 ms), Inlining 0.000 ms, Optimization 0.836 ms, Emission 7.868 ms, Total 9.637 ms
+Execution Time: 863.308 ms

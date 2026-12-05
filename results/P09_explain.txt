@@ -1,0 +1,337 @@
+
+==== P09 query 2026-12-05T14:13:51.442141158+07:00 ====
+
+--- A. Tổng 1 tháng 2025-11 (có khoá partition) | p09_plain
+Finalize Aggregate  (cost=12899.48..12899.49 rows=1 width=40) (actual time=21.240..24.317 rows=1.00 loops=1)
+  Buffers: shared hit=3751
+  ->  Gather  (cost=12899.25..12899.46 rows=2 width=40) (actual time=21.195..24.306 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=3751
+        ->  Partial Aggregate  (cost=11899.25..11899.26 rows=1 width=40) (actual time=18.927..18.927 rows=1.00 loops=3)
+              Buffers: shared hit=3751
+              ->  Parallel Index Scan using p09_plain_created_idx on p09_plain  (cost=0.43..11341.84 rows=111482 width=7) (actual time=0.043..10.654 rows=91240.67 loops=3)
+                    Index Cond: ((created_at >= '2025-11-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-12-01 00:00:00+00'::timestamp with time zone))
+                    Index Searches: 1
+                    Buffers: shared hit=3751
+Planning Time: 0.075 ms
+Execution Time: 24.351 ms
+
+--- A. Tổng 1 tháng 2025-11 (có khoá partition) | p09_part
+Finalize Aggregate  (cost=6522.49..6522.50 rows=1 width=40) (actual time=23.744..26.761 rows=1.00 loops=1)
+  Buffers: shared hit=2302
+  ->  Gather  (cost=6522.26..6522.47 rows=2 width=40) (actual time=23.577..26.749 rows=2.00 loops=1)
+        Workers Planned: 1
+        Workers Launched: 1
+        Buffers: shared hit=2302
+        ->  Partial Aggregate  (cost=5522.26..5522.27 rows=1 width=40) (actual time=21.972..21.973 rows=1.00 loops=2)
+              Buffers: shared hit=2302
+              ->  Parallel Seq Scan on p09_part_p202511 p09_part  (cost=0.00..4717.19 rows=161013 width=7) (actual time=0.007..11.684 rows=136861.00 loops=2)
+                    Filter: ((created_at >= '2025-11-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-12-01 00:00:00+00'::timestamp with time zone))
+                    Buffers: shared hit=2302
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.124 ms
+Execution Time: 26.788 ms
+
+--- B. 20 đơn mới nhất của 1 khách (không có khoá) | p09_plain
+Limit  (cost=0.43..83.54 rows=20 width=28) (actual time=0.187..0.924 rows=11.00 loops=1)
+  Buffers: shared hit=5 read=12
+  I/O Timings: shared read=0.891
+  ->  Index Scan Backward using p09_plain_customer_idx on p09_plain  (cost=0.43..120.94 rows=29 width=28) (actual time=0.187..0.922 rows=11.00 loops=1)
+        Index Cond: (customer_id = 100959)
+        Index Searches: 1
+        Buffers: shared hit=5 read=12
+        I/O Timings: shared read=0.891
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.070 ms
+Execution Time: 0.933 ms
+
+--- B. 20 đơn mới nhất của 1 khách (không có khoá) | p09_part
+Limit  (cost=10.80..132.79 rows=20 width=29) (actual time=0.385..3.358 rows=11.00 loops=1)
+  Buffers: shared hit=52 read=36
+  I/O Timings: shared read=3.142
+  ->  Append  (cost=10.80..327.97 rows=52 width=29) (actual time=0.384..3.356 rows=11.00 loops=1)
+        Buffers: shared hit=52 read=36
+        I/O Timings: shared read=3.142
+        ->  Index Scan Backward using p09_part_p202701_created_at_idx on p09_part_p202701 p09_part_27  (cost=0.12..8.14 rows=1 width=66) (actual time=0.004..0.004 rows=0.00 loops=1)
+              Filter: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=1
+        ->  Index Scan Backward using p09_part_p202612_created_at_idx on p09_part_p202612 p09_part_26  (cost=0.12..8.14 rows=1 width=66) (actual time=0.001..0.001 rows=0.00 loops=1)
+              Filter: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=1
+        ->  Index Scan Backward using p09_part_p202611_customer_id_created_at_idx on p09_part_p202611 p09_part_25  (cost=0.42..12.45 rows=2 width=29) (actual time=0.133..0.134 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.125
+        ->  Index Scan Backward using p09_part_p202610_customer_id_created_at_idx on p09_part_p202610 p09_part_24  (cost=0.42..12.46 rows=2 width=28) (actual time=0.088..0.088 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.083
+        ->  Index Scan Backward using p09_part_p202609_customer_id_created_at_idx on p09_part_p202609 p09_part_23  (cost=0.42..12.46 rows=2 width=28) (actual time=0.157..0.158 rows=1.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=2
+              I/O Timings: shared read=0.150
+        ->  Index Scan Backward using p09_part_p202608_customer_id_created_at_idx on p09_part_p202608 p09_part_22  (cost=0.42..12.46 rows=2 width=28) (actual time=0.187..0.187 rows=1.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=2
+              I/O Timings: shared read=0.182
+        ->  Index Scan Backward using p09_part_p202607_customer_id_created_at_idx on p09_part_p202607 p09_part_21  (cost=0.42..12.46 rows=2 width=28) (actual time=0.165..0.246 rows=2.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=3
+              I/O Timings: shared read=0.240
+        ->  Index Scan Backward using p09_part_p202606_customer_id_created_at_idx on p09_part_p202606 p09_part_20  (cost=0.42..12.46 rows=2 width=28) (actual time=0.083..0.083 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.080
+        ->  Index Scan Backward using p09_part_p202605_customer_id_created_at_idx on p09_part_p202605 p09_part_19  (cost=0.42..12.46 rows=2 width=28) (actual time=0.200..0.200 rows=1.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=2
+              I/O Timings: shared read=0.195
+        ->  Index Scan Backward using p09_part_p202604_customer_id_created_at_idx on p09_part_p202604 p09_part_18  (cost=0.42..12.46 rows=2 width=28) (actual time=0.103..0.103 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.099
+        ->  Index Scan Backward using p09_part_p202603_customer_id_created_at_idx on p09_part_p202603 p09_part_17  (cost=0.42..12.46 rows=2 width=28) (actual time=0.185..0.266 rows=2.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=3
+              I/O Timings: shared read=0.259
+        ->  Index Scan Backward using p09_part_p202602_customer_id_created_at_idx on p09_part_p202602 p09_part_16  (cost=0.42..12.45 rows=2 width=28) (actual time=0.182..0.182 rows=1.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=2
+              I/O Timings: shared read=0.178
+        ->  Index Scan Backward using p09_part_p202601_customer_id_created_at_idx on p09_part_p202601 p09_part_15  (cost=0.42..12.46 rows=2 width=28) (actual time=0.110..0.110 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.096
+        ->  Index Scan Backward using p09_part_p202512_customer_id_created_at_idx on p09_part_p202512 p09_part_14  (cost=0.42..12.46 rows=2 width=28) (actual time=0.086..0.086 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.081
+        ->  Index Scan Backward using p09_part_p202511_customer_id_created_at_idx on p09_part_p202511 p09_part_13  (cost=0.42..12.46 rows=2 width=28) (actual time=0.105..0.105 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.100
+        ->  Index Scan Backward using p09_part_p202510_customer_id_created_at_idx on p09_part_p202510 p09_part_12  (cost=0.42..12.46 rows=2 width=28) (actual time=0.126..0.126 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.080
+        ->  Index Scan Backward using p09_part_p202509_customer_id_created_at_idx on p09_part_p202509 p09_part_11  (cost=0.42..12.46 rows=2 width=28) (actual time=0.185..0.185 rows=1.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=2
+              I/O Timings: shared read=0.177
+        ->  Index Scan Backward using p09_part_p202508_customer_id_created_at_idx on p09_part_p202508 p09_part_10  (cost=0.42..12.46 rows=2 width=28) (actual time=0.105..0.105 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.096
+        ->  Index Scan Backward using p09_part_p202507_customer_id_created_at_idx on p09_part_p202507 p09_part_9  (cost=0.42..12.46 rows=2 width=28) (actual time=0.084..0.084 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.079
+        ->  Index Scan Backward using p09_part_p202506_customer_id_created_at_idx on p09_part_p202506 p09_part_8  (cost=0.42..12.46 rows=2 width=28) (actual time=0.086..0.086 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.081
+        ->  Index Scan Backward using p09_part_p202505_customer_id_created_at_idx on p09_part_p202505 p09_part_7  (cost=0.42..12.46 rows=2 width=28) (actual time=0.085..0.085 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.080
+        ->  Index Scan Backward using p09_part_p202504_customer_id_created_at_idx on p09_part_p202504 p09_part_6  (cost=0.42..12.46 rows=2 width=28) (actual time=0.086..0.087 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.081
+        ->  Index Scan Backward using p09_part_p202503_customer_id_created_at_idx on p09_part_p202503 p09_part_5  (cost=0.42..12.46 rows=2 width=28) (actual time=0.102..0.103 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.095
+        ->  Index Scan Backward using p09_part_p202502_customer_id_created_at_idx on p09_part_p202502 p09_part_4  (cost=0.42..12.45 rows=2 width=28) (actual time=0.154..0.154 rows=1.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=2
+              I/O Timings: shared read=0.147
+        ->  Index Scan Backward using p09_part_p202501_customer_id_created_at_idx on p09_part_p202501 p09_part_3  (cost=0.42..12.46 rows=2 width=28) (actual time=0.086..0.086 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.080
+        ->  Index Scan Backward using p09_part_p202412_customer_id_created_at_idx on p09_part_p202412 p09_part_2  (cost=0.42..12.46 rows=2 width=28) (actual time=0.187..0.187 rows=1.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=2
+              I/O Timings: shared read=0.180
+        ->  Index Scan Backward using p09_part_p202411_customer_id_created_at_idx on p09_part_p202411 p09_part_1  (cost=0.42..12.46 rows=2 width=28) (actual time=0.104..0.104 rows=0.00 loops=1)
+              Index Cond: (customer_id = 100959)
+              Index Searches: 1
+              Buffers: shared hit=2 read=1
+              I/O Timings: shared read=0.099
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.488 ms
+Execution Time: 3.413 ms
+
+--- C. Tìm 1 đơn theo id (không có khoá) | p09_plain
+Index Scan using p09_plain_pkey on p09_plain  (cost=0.43..8.45 rows=1 width=28) (actual time=0.007..0.008 rows=1.00 loops=1)
+  Index Cond: (id = 3265314)
+  Index Searches: 1
+  Buffers: shared hit=4
+Planning Time: 0.048 ms
+Execution Time: 0.016 ms
+
+--- C. Tìm 1 đơn theo id (không có khoá) | p09_part
+Append  (cost=0.42..211.13 rows=27 width=31) (actual time=0.141..0.229 rows=1.00 loops=1)
+  Buffers: shared hit=75 read=1
+  I/O Timings: shared read=0.132
+  ->  Index Scan using p09_part_p202411_pkey on p09_part_p202411 p09_part_1  (cost=0.42..8.44 rows=1 width=28) (actual time=0.140..0.141 rows=1.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3 read=1
+        I/O Timings: shared read=0.132
+  ->  Index Scan using p09_part_p202412_pkey on p09_part_p202412 p09_part_2  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202501_pkey on p09_part_p202501 p09_part_3  (cost=0.42..8.44 rows=1 width=28) (actual time=0.003..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202502_pkey on p09_part_p202502 p09_part_4  (cost=0.42..8.44 rows=1 width=28) (actual time=0.002..0.002 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202503_pkey on p09_part_p202503 p09_part_5  (cost=0.42..8.44 rows=1 width=28) (actual time=0.002..0.002 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202504_pkey on p09_part_p202504 p09_part_6  (cost=0.42..8.44 rows=1 width=28) (actual time=0.003..0.003 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202505_pkey on p09_part_p202505 p09_part_7  (cost=0.42..8.44 rows=1 width=28) (actual time=0.003..0.003 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202506_pkey on p09_part_p202506 p09_part_8  (cost=0.42..8.44 rows=1 width=28) (actual time=0.002..0.002 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202507_pkey on p09_part_p202507 p09_part_9  (cost=0.42..8.44 rows=1 width=28) (actual time=0.002..0.002 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202508_pkey on p09_part_p202508 p09_part_10  (cost=0.42..8.44 rows=1 width=28) (actual time=0.003..0.003 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202509_pkey on p09_part_p202509 p09_part_11  (cost=0.42..8.44 rows=1 width=28) (actual time=0.002..0.002 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202510_pkey on p09_part_p202510 p09_part_12  (cost=0.42..8.44 rows=1 width=28) (actual time=0.002..0.002 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202511_pkey on p09_part_p202511 p09_part_13  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202512_pkey on p09_part_p202512 p09_part_14  (cost=0.42..8.44 rows=1 width=28) (actual time=0.007..0.007 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202601_pkey on p09_part_p202601 p09_part_15  (cost=0.42..8.44 rows=1 width=28) (actual time=0.003..0.003 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202602_pkey on p09_part_p202602 p09_part_16  (cost=0.42..8.44 rows=1 width=28) (actual time=0.003..0.003 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202603_pkey on p09_part_p202603 p09_part_17  (cost=0.42..8.44 rows=1 width=28) (actual time=0.003..0.003 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202604_pkey on p09_part_p202604 p09_part_18  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202605_pkey on p09_part_p202605 p09_part_19  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202606_pkey on p09_part_p202606 p09_part_20  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202607_pkey on p09_part_p202607 p09_part_21  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202608_pkey on p09_part_p202608 p09_part_22  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202609_pkey on p09_part_p202609 p09_part_23  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202610_pkey on p09_part_p202610 p09_part_24  (cost=0.42..8.44 rows=1 width=28) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Index Scan using p09_part_p202611_pkey on p09_part_p202611 p09_part_25  (cost=0.42..8.44 rows=1 width=29) (actual time=0.004..0.004 rows=0.00 loops=1)
+        Index Cond: (id = 3265314)
+        Index Searches: 1
+        Buffers: shared hit=3
+  ->  Seq Scan on p09_part_p202612 p09_part_26  (cost=0.00..0.00 rows=1 width=66) (actual time=0.002..0.002 rows=0.00 loops=1)
+        Filter: (id = 3265314)
+  ->  Seq Scan on p09_part_p202701 p09_part_27  (cost=0.00..0.00 rows=1 width=66) (actual time=0.001..0.001 rows=0.00 loops=1)
+        Filter: (id = 3265314)
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.356 ms
+Execution Time: 0.271 ms
+
+--- D. Tìm 1 đơn theo id + tháng của đơn (có khoá) | p09_plain
+Index Scan using p09_plain_pkey on p09_plain  (cost=0.43..8.46 rows=1 width=28) (actual time=0.009..0.010 rows=1.00 loops=1)
+  Index Cond: (id = 3265314)
+  Filter: ((created_at >= '2024-11-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-12-01 00:00:00+00'::timestamp with time zone))
+  Index Searches: 1
+  Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.106 ms
+Execution Time: 0.022 ms
+
+--- D. Tìm 1 đơn theo id + tháng của đơn (có khoá) | p09_part
+Index Scan using p09_part_p202411_pkey on p09_part_p202411 p09_part  (cost=0.42..8.44 rows=1 width=28) (actual time=0.006..0.006 rows=1.00 loops=1)
+  Index Cond: ((id = 3265314) AND (created_at >= '2024-11-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-12-01 00:00:00+00'::timestamp with time zone))
+  Index Searches: 1
+  Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.073 ms
+Execution Time: 0.012 ms

@@ -1,0 +1,6 @@
+Index Scan using customers_email_key on customers  (cost=0.42..8.44 rows=1 width=36) (actual time=0.029..0.030 rows=1.00 loops=1)
+  Index Cond: (email = 'user500000@example.com'::text)
+  Index Searches: 1
+  Buffers: shared hit=4
+Planning Time: 0.072 ms
+Execution Time: 0.049 ms

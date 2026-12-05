@@ -1,0 +1,20 @@
+Nested Loop  (cost=1.16..196.26 rows=22 width=54) (actual time=0.011..0.018 rows=5.00 loops=1)
+  Buffers: shared hit=23
+  ->  Nested Loop  (cost=0.87..17.49 rows=22 width=38) (actual time=0.008..0.010 rows=5.00 loops=1)
+        Buffers: shared hit=8
+        ->  Index Scan using orders_pkey on orders o  (cost=0.43..8.45 rows=1 width=20) (actual time=0.003..0.004 rows=1.00 loops=1)
+              Index Cond: (id = '5000000'::bigint)
+              Index Searches: 1
+              Buffers: shared hit=4
+        ->  Index Scan using order_items_order_id_idx on order_items oi  (cost=0.44..8.82 rows=22 width=26) (actual time=0.003..0.004 rows=5.00 loops=1)
+              Index Cond: (order_id = '5000000'::bigint)
+              Index Searches: 1
+              Buffers: shared hit=4
+  ->  Index Scan using products_pkey on products p  (cost=0.29..8.13 rows=1 width=24) (actual time=0.001..0.001 rows=1.00 loops=5)
+        Index Cond: (id = oi.product_id)
+        Index Searches: 5
+        Buffers: shared hit=15
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.150 ms
+Execution Time: 0.031 ms

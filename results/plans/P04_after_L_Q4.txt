@@ -1,0 +1,37 @@
+GroupAggregate  (cost=305108.48..727699.15 rows=3040954 width=48) (actual time=641.711..1128.100 rows=13.00 loops=1)
+  Group Key: (date_trunc('month'::text, created_at))
+  Buffers: shared hit=31548, temp read=13507 written=13551
+  I/O Timings: temp read=14.196 write=26.171
+  ->  Gather Merge  (cost=305108.48..659277.68 rows=3040954 width=15) (actual time=591.335..886.364 rows=3156810.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=31548, temp read=13507 written=13551
+        I/O Timings: temp read=14.196 write=26.171
+        ->  Sort  (cost=304108.45..307276.11 rows=1267064 width=15) (actual time=546.192..610.011 rows=1052270.00 loops=3)
+              Sort Key: (date_trunc('month'::text, created_at))
+              Sort Method: external merge  Disk: 29712kB
+              Buffers: shared hit=31548, temp read=13507 written=13551
+              I/O Timings: temp read=14.196 write=26.171
+              Worker 0:  Sort Method: external merge  Disk: 24152kB
+              Worker 1:  Sort Method: external merge  Disk: 24552kB
+              ->  Parallel Bitmap Heap Scan on orders  (cost=788.08..154017.64 rows=1267064 width=15) (actual time=84.808..370.010 rows=1052270.00 loops=3)
+                    Recheck Cond: ((created_at >= '2025-01-01 07:00:00+07'::timestamp with time zone) AND (created_at < '2026-01-01 07:00:00+07'::timestamp with time zone))
+                    Rows Removed by Index Recheck: 6022
+                    Filter: (status = 'DONE'::text)
+                    Rows Removed by Filter: 57827
+                    Heap Blocks: lossy=11967
+                    Buffers: shared hit=31532
+                    Worker 0:  Heap Blocks: lossy=9679
+                    Worker 1:  Heap Blocks: lossy=9842
+                    ->  Bitmap Index Scan on orders_created_at_brin  (cost=0.00..27.84 rows=3333333 width=0) (actual time=0.679..0.680 rows=314880.00 loops=1)
+                          Index Cond: ((created_at >= '2025-01-01 07:00:00+07'::timestamp with time zone) AND (created_at < '2026-01-01 07:00:00+07'::timestamp with time zone))
+                          Index Searches: 1
+                          Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.101 ms
+JIT:
+  Functions: 21
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.140 ms (Deform 0.364 ms), Inlining 106.930 ms, Optimization 49.273 ms, Emission 97.030 ms, Total 254.372 ms
+Execution Time: 1130.928 ms

@@ -1,0 +1,27 @@
+GroupAggregate  (cost=321248.48..743831.92 rows=3040902 width=48) (actual time=1281.185..1854.860 rows=13.00 loops=1)
+  Group Key: (date_trunc('month'::text, created_at))
+  Buffers: shared hit=11356 read=82797, temp read=13322 written=13366
+  I/O Timings: shared read=1485.822, temp read=25.607 write=85.430
+  ->  Gather Merge  (cost=321248.48..675411.62 rows=3040902 width=15) (actual time=1228.062..1591.999 rows=3156810.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=11356 read=82797, temp read=13322 written=13366
+        I/O Timings: shared read=1485.822, temp read=25.607 write=85.430
+        ->  Sort  (cost=320248.45..323416.06 rows=1267042 width=15) (actual time=1181.999..1258.931 rows=1052270.00 loops=3)
+              Sort Key: (date_trunc('month'::text, created_at))
+              Sort Method: external merge  Disk: 25664kB
+              Buffers: shared hit=11356 read=82797, temp read=13322 written=13366
+              I/O Timings: shared read=1485.822, temp read=25.607 write=85.430
+              Worker 0:  Sort Method: external merge  Disk: 28200kB
+              Worker 1:  Sort Method: external merge  Disk: 24584kB
+              ->  Parallel Seq Scan on orders  (cost=0.00..170160.03 rows=1267042 width=15) (actual time=386.137..965.992 rows=1052270.00 loops=3)
+                    Filter: ((created_at >= '2025-01-01 07:00:00+07'::timestamp with time zone) AND (created_at < '2026-01-01 07:00:00+07'::timestamp with time zone) AND (status = 'DONE'::text))
+                    Rows Removed by Filter: 2281063
+                    Buffers: shared hit=11280 read=82797
+                    I/O Timings: shared read=1485.822
+Planning Time: 0.101 ms
+JIT:
+  Functions: 15
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.054 ms (Deform 0.425 ms), Inlining 128.641 ms, Optimization 46.665 ms, Emission 58.838 ms, Total 235.198 ms
+Execution Time: 1857.537 ms

@@ -1,0 +1,6 @@
+Seq Scan on products  (cost=0.00..1191.00 rows=5 width=30) (actual time=0.008..3.297 rows=200.00 loops=1)
+  Filter: (name ~~ '%Nova K%'::text)
+  Rows Removed by Filter: 49800
+  Buffers: shared hit=566
+Planning Time: 0.042 ms
+Execution Time: 3.315 ms

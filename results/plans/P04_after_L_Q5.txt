@@ -1,0 +1,63 @@
+Limit  (cost=571707.95..571707.98 rows=10 width=32) (actual time=3283.727..3285.078 rows=10.00 loops=1)
+  Buffers: shared hit=7903 read=246607
+  I/O Timings: shared read=1758.102
+  ->  Sort  (cost=571707.95..571832.95 rows=50000 width=32) (actual time=3176.584..3177.933 rows=10.00 loops=1)
+        Sort Key: (sum(oi.quantity)) DESC
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=7903 read=246607
+        I/O Timings: shared read=1758.102
+        ->  Finalize HashAggregate  (cost=570127.47..570627.47 rows=50000 width=32) (actual time=3167.404..3172.682 rows=50000.00 loops=1)
+              Group Key: p.id
+              Batches: 1  Memory Usage: 4121kB
+              Buffers: shared hit=7903 read=246607
+              I/O Timings: shared read=1758.102
+              ->  Gather  (cost=557027.47..569527.47 rows=120000 width=32) (actual time=3126.564..3141.942 rows=149315.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=7903 read=246607
+                    I/O Timings: shared read=1758.102
+                    ->  Partial HashAggregate  (cost=556027.47..556527.47 rows=50000 width=32) (actual time=3115.050..3120.177 rows=49771.67 loops=3)
+                          Group Key: p.id
+                          Batches: 1  Memory Usage: 4121kB
+                          Buffers: shared hit=7903 read=246607
+                          I/O Timings: shared read=1758.102
+                          Worker 0:  Batches: 1  Memory Usage: 4121kB
+                          Worker 1:  Batches: 1  Memory Usage: 4121kB
+                          ->  Hash Join  (cost=145591.44..554283.31 rows=348832 width=28) (actual time=2745.261..3019.601 rows=269094.33 loops=3)
+                                Hash Cond: (oi.product_id = p.id)
+                                Buffers: shared hit=7903 read=246607
+                                I/O Timings: shared read=1758.102
+                                ->  Parallel Hash Join  (cost=143900.44..551676.55 rows=348832 width=12) (actual time=2600.372..2761.789 rows=269094.33 loops=3)
+                                      Hash Cond: (oi.order_id = o.id)
+                                      Buffers: shared hit=6205 read=246607
+                                      I/O Timings: shared read=1758.102
+                                      ->  Parallel Seq Scan on order_items oi  (cost=0.00..374969.50 rows=12497750 width=20) (actual time=2.521..1178.890 rows=9998199.67 loops=3)
+                                            Buffers: shared hit=3385 read=246607
+                                            I/O Timings: shared read=1758.102
+                                      ->  Parallel Hash  (cost=142446.72..142446.72 rows=116298 width=8) (actual time=22.925..22.926 rows=89628.67 loops=3)
+                                            Buckets: 524288  Batches: 1  Memory Usage: 14624kB
+                                            Buffers: shared hit=2820
+                                            ->  Parallel Bitmap Heap Scan on orders o  (cost=90.48..142446.72 rows=116298 width=8) (actual time=0.332..21.024 rows=268886.00 loops=1)
+                                                  Recheck Cond: ((created_at >= '2026-10-01 07:00:00+07'::timestamp with time zone) AND (created_at < '2026-11-01 07:00:00+07'::timestamp with time zone))
+                                                  Rows Removed by Index Recheck: 15741
+                                                  Filter: (status <> 'CANCELLED'::text)
+                                                  Rows Removed by Filter: 13960
+                                                  Heap Blocks: lossy=2816
+                                                  Buffers: shared hit=2820
+                                                  ->  Bitmap Index Scan on orders_created_at_brin  (cost=0.00..20.70 rows=299320 width=0) (actual time=0.117..0.117 rows=28160.00 loops=1)
+                                                        Index Cond: ((created_at >= '2026-10-01 07:00:00+07'::timestamp with time zone) AND (created_at < '2026-11-01 07:00:00+07'::timestamp with time zone))
+                                                        Index Searches: 1
+                                                        Buffers: shared hit=4
+                                ->  Hash  (cost=1066.00..1066.00 rows=50000 width=24) (actual time=144.778..144.779 rows=50000.00 loops=3)
+                                      Buckets: 65536  Batches: 1  Memory Usage: 3268kB
+                                      Buffers: shared hit=1698
+                                      ->  Seq Scan on products p  (cost=0.00..1066.00 rows=50000 width=24) (actual time=135.501..138.069 rows=50000.00 loops=3)
+                                            Buffers: shared hit=1698
+Planning:
+  Buffers: shared hit=23
+Planning Time: 0.268 ms
+JIT:
+  Functions: 95
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 2.619 ms (Deform 0.980 ms), Inlining 106.315 ms, Optimization 211.107 ms, Emission 196.457 ms, Total 516.498 ms
+Execution Time: 3287.256 ms

@@ -1,0 +1,4 @@
+time,scale,mode,threads,transfers,accounts,work_ms,ok,failed,deadlocks,retries,ms,total
+2026-12-05T14:22:10,L,naive,10,20,10,5,176,24,24,0,12309,10000
+2026-12-05T14:22:23,L,retry,10,20,10,5,200,0,26,26,12343,10000
+2026-12-05T14:22:23,L,ordered,10,20,10,5,200,0,0,0,353,10000

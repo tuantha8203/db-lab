@@ -1,0 +1,26 @@
+Limit  (cost=147159.88..147162.20 rows=20 width=28) (actual time=899.470..904.100 rows=20.00 loops=1)
+  Buffers: shared hit=3460 read=90693
+  I/O Timings: shared read=2282.529
+  ->  Gather Merge  (cost=147159.88..147165.12 rows=45 width=28) (actual time=897.672..902.299 rows=20.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=3460 read=90693
+        I/O Timings: shared read=2282.529
+        ->  Sort  (cost=146159.85..146159.90 rows=19 width=28) (actual time=885.630..885.638 rows=14.67 loops=3)
+              Sort Key: created_at DESC
+              Sort Method: top-N heapsort  Memory: 27kB
+              Buffers: shared hit=3460 read=90693
+              I/O Timings: shared read=2282.529
+              Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+              Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+              ->  Parallel Seq Scan on orders  (cost=0.00..146159.45 rows=19 width=28) (actual time=14.758..885.350 rows=78.33 loops=3)
+                    Filter: (customer_id = '1000'::bigint)
+                    Rows Removed by Filter: 3333255
+                    Buffers: shared hit=3384 read=90693
+                    I/O Timings: shared read=2282.529
+Planning Time: 0.065 ms
+JIT:
+  Functions: 13
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 0.858 ms (Deform 0.334 ms), Inlining 0.000 ms, Optimization 0.563 ms, Emission 7.283 ms, Total 8.704 ms
+Execution Time: 904.352 ms

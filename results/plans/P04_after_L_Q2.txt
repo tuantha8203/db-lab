@@ -1,0 +1,8 @@
+Limit  (cost=0.43..82.56 rows=20 width=28) (actual time=0.022..0.045 rows=20.00 loops=1)
+  Buffers: shared hit=23
+  ->  Index Scan Backward using orders_customer_id_created_at_idx on orders  (cost=0.43..185.22 rows=45 width=28) (actual time=0.020..0.041 rows=20.00 loops=1)
+        Index Cond: (customer_id = '1000'::bigint)
+        Index Searches: 1
+        Buffers: shared hit=23
+Planning Time: 0.100 ms
+Execution Time: 0.066 ms

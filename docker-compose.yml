@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: dblab-pg
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+    ports:
+      - "5432:5432"          # đổi thành "5433:5432" nếu máy đã có PostgreSQL chiếm cổng 5432
+    volumes:
+      # PostgreSQL 18+: mount vào /var/lib/postgresql (KHÔNG phải /var/lib/postgresql/data như bản 17 trở về trước)
+      - pgdata:/var/lib/postgresql
+      # Các file .sql ở đây chỉ chạy MỘT LẦN, khi volume còn trống
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+
+    # Giới hạn tài nguyên để dữ liệu "lớn" sớm vượt khỏi cache
+    mem_limit: 1g
+    cpus: 2
+    shm_size: 256mb          # /dev/shm mặc định của Docker chỉ 64MB, không đủ cho parallel query
+
+    command:
+      - postgres
+      # Bộ nhớ
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=128MB
+      # Công cụ quan sát
+      - -c
+      - shared_preload_libraries=pg_stat_statements,auto_explain
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - track_io_timing=on
+      # auto_explain: tự ghi plan của câu chạy lâu hơn 1s vào log
+      - -c
+      - auto_explain.log_min_duration=1s
+      - -c
+      - auto_explain.log_analyze=on
+      - -c
+      - auto_explain.log_buffers=on
+      - -c
+      - auto_explain.log_timing=off
+      # Log phục vụ các lab sau (lock, deadlock, câu chậm)
+      - -c
+      - log_min_duration_statement=1s
+      - -c
+      - log_lock_waits=on
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

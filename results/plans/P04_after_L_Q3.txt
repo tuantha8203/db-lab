@@ -1,0 +1,8 @@
+Index Scan Backward using orders_pending_created_at_idx on orders  (cost=0.29..27.23 rows=568 width=31) (actual time=0.021..5.294 rows=18967.00 loops=1)
+  Index Cond: (created_at >= '2026-11-19 07:00:00+07'::timestamp with time zone)
+  Index Searches: 1
+  Buffers: shared hit=664
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.148 ms
+Execution Time: 6.112 ms
